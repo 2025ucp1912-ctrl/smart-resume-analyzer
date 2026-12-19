@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resume Analyzer</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
+            sans: ['"Instrument Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            ink:    '#12142B',
+            paper:  '#F5F6FA',
+            line:   '#D9DCEA',
+            muted:  '#5B6079',
+            accent: { DEFAULT: '#3B2DF0', dark: '#2A1FC4', tint: '#ECEAFE' },
+            ok:     '#12805C',
+            danger: '#B3261E',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+
+  <header class="mx-auto flex max-w-6xl items-center px-6 py-6">
+    <a href="{{ url_for('index') }}" class="font-display text-lg font-bold tracking-tight">
+      Resume<span class="text-accent">Analyzer</span>
+    </a>
+  </header>
+
+  <main class="mx-auto grid max-w-6xl gap-12 px-6 pb-20 pt-6 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:pt-14">
+
+    <!-- Left: what the tool does -->
+    <section class="max-w-lg">
+      <h1 class="font-display text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
+        See your resume the way an ATS does.
+      </h1>
+      <p class="mt-5 text-lg leading-relaxed text-muted">
+        Upload your resume, pick the job you want, and get a score, the keywords you're missing, and specific fixes.
+      </p>
+
+      <dl class="mt-10 space-y-5 border-t border-line pt-8">
+        <div>
+          <dt class="font-semibold">Resume score out of 100</dt>
+          <dd class="mt-1 text-muted">Checks structure, skills, education, projects, contact details and completeness.</dd>
+        </div>
+        <div>
+          <dt class="font-semibold">ATS keyword match</dt>
+          <dd class="mt-1 text-muted">Compares your resume with the skills employers expect for your target role.</dd>
+        </div>
+        <div>
+          <dt class="font-semibold">Fixes you can act on</dt>
+          <dd class="mt-1 text-muted">For example: add SQL, include a React project, list a certification.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Right: upload form -->
+    <section aria-labelledby="form-title">
+      <form id="analyze-form"
+            action="{{ url_for('analyze') }}"
+            method="post"
+            enctype="multipart/form-data"
+            novalidate
+            class="rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-8">
+
+        <h2 id="form-title" class="font-display text-2xl font-bold tracking-tight">Analyze a resume</h2>
+
+        {# Server-side messages (flash) #}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="mt-5 space-y-2" role="alert">
+              {% for category, message in messages %}
+                <p class="rounded-lg border px-4 py-3 text-sm
+                  {{ 'border-danger/30 bg-red-50 text-danger' if category == 'error'
+                     else 'border-ok/30 bg-green-50 text-ok' }}">
+                  {{ message }}
+                </p>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <!-- File drop zone -->
+        <div class="mt-6">
+          <span class="mb-2 block text-sm font-semibold">Resume file</span>
+
+          <label id="drop-zone" for="resume"
+                 class="group flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-paper px-6 py-10 text-center transition-colors hover:border-accent hover:bg-accent-tint focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/20">
+
+            <svg class="h-9 w-9 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0L8 8m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+            </svg>
+
+            <span id="drop-title" class="mt-3 font-semibold">Drop your resume here or browse</span>
+            <span id="drop-hint" class="mt-1 text-sm text-muted">PDF or DOCX, up to 5 MB</span>
+
+            <input id="resume" name="resume" type="file" class="sr-only"
+                   accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                   aria-describedby="file-error" required>
+          </label>
+
+          <p id="file-error" class="mt-2 hidden text-sm font-medium text-danger" role="alert"></p>
+        </div>
+
+        <!-- Target role -->
+        <div class="mt-6">
+          <label for="target_role" class="mb-2 block text-sm font-semibold">Target role</label>
+          <select id="target_role" name="target_role" required
+                  class="w-full rounded-xl border border-line bg-white px-4 py-3 text-base focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/20">
+            <option value="" disabled selected>Choose the job you're applying for</option>
+            {% for role in roles %}
+              <option value="{{ role }}">{{ role }}</option>
+            {% else %}
+              {# Fallback if the route doesn't pass `roles` #}
+              <option value="Data Analyst">Data Analyst</option>
+              <option value="Web Developer">Web Developer</option>
+              <option value="AI Engineer">AI Engineer</option>
+              <option value="Cloud Engineer">Cloud Engineer</option>
+            {% endfor %}
+          </select>
+          <p id="role-error" class="mt-2 hidden text-sm font-medium text-danger" role="alert">Select a target role to continue.</p>
+        </div>
+
+        <button id="submit-btn" type="submit"
+                class="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3.5 text-base font-semibold text-white transition-colors hover:bg-accent-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-accent/30 disabled:cursor-not-allowed disabled:opacity-60">
+          <svg id="spinner" class="hidden h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25"/>
+            <path d="M4 12a8 8 0 0 1 8-8" stroke="currentColor" stroke-width="4" stroke-linecap="round" class="opacity-75"/>
+          </svg>
+          <span id="btn-label">Analyze resume</span>
+        </button>
+
+        <p class="mt-4 text-center text-xs text-muted">
+          Your file is used only to generate this analysis.
+        </p>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const MAX_BYTES = 5 * 1024 * 1024;
+      const ALLOWED = ['pdf', 'docx'];
+
+      const form      = document.getElementById('analyze-form');
+      const input     = document.getElementById('resume');
+      const zone      = document.getElementById('drop-zone');
+      const title     = document.getElementById('drop-title');
+      const hint      = document.getElementById('drop-hint');
+      const fileError = document.getElementById('file-error');
+      const role      = document.getElementById('target_role');
+      const roleError = document.getElementById('role-error');
+      const btn       = document.getElementById('submit-btn');
+      const spinner   = document.getElementById('spinner');
+      const btnLabel  = document.getElementById('btn-label');
+
+      const defaultTitle = title.textContent;
+      const defaultHint  = hint.textContent;
+
+      function formatSize(bytes) {
+        return bytes < 1024 * 1024
+          ? Math.max(1, Math.round(bytes / 1024)) + ' KB'
+          : (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+      }
+
+      function showFileError(msg) {
+        fileError.textContent = msg;
+        fileError.classList.remove('hidden');
+      }
+
+      function resetFile() {
+        input.value = '';
+        title.textContent = defaultTitle;
+        hint.textContent = defaultHint;
+        zone.classList.remove('border-accent', 'bg-accent-tint');
+      }
+
+      // Returns an error message, or '' if the file is fine.
+      function validate(file) {
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (!ALLOWED.includes(ext)) return 'Upload a PDF or DOCX file.';
+        if (file.size > MAX_BYTES)  return 'That file is over 5 MB. Upload a smaller one.';
+        if (file.size === 0)        return 'That file is empty. Choose another one.';
+        return '';
+      }
+
+      function handleFile(file) {
+        fileError.classList.add('hidden');
+        if (!file) return resetFile();
+
+        const problem = validate(file);
+        if (problem) {
+          resetFile();
+          showFileError(problem);
+          return;
+        }
+        title.textContent = file.name;
+        hint.textContent = formatSize(file.size) + ' · click to replace';
+        zone.classList.add('border-accent', 'bg-accent-tint');
+      }
+
+      input.addEventListener('change', () => handleFile(input.files[0]));
+
+      // Drag and drop
+      ['dragenter', 'dragover'].forEach(evt =>
+        zone.addEventListener(evt, e => {
+          e.preventDefault();
+          zone.classList.add('border-accent', 'bg-accent-tint');
+        }));
+
+      ['dragleave', 'drop'].forEach(evt =>
+        zone.addEventListener(evt, e => {
+          e.preventDefault();
+          if (!input.files.length) zone.classList.remove('border-accent', 'bg-accent-tint');
+        }));
+
+      zone.addEventListener('drop', e => {
+        const file = e.dataTransfer.files[0];
+        if (!file) return;
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        input.files = dt.files;
+        handleFile(file);
+      });
+
+      role.addEventListener('change', () => roleError.classList.add('hidden'));
+
+      form.addEventListener('submit', e => {
+        let ok = true;
+
+        if (!input.files.length) {
+          showFileError('Choose a resume file to upload.');
+          ok = false;
+        }
+        if (!role.value) {
+          roleError.classList.remove('hidden');
+          ok = false;
+        }
+        if (!ok) {
+          e.preventDefault();
+          return;
+        }
+
+        // Prevent double submits and show progress
+        btn.disabled = true;
+        spinner.classList.remove('hidden');
+        btnLabel.textContent = 'Analyzing…';
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+{
+  "Data Analyst": {
+    "core_skills": [
+      "SQL",
+      "Python",
+      "R",
+      "Microsoft Excel",
+      "Tableau",
+      "Power BI",
+      "Data Cleaning",
+      "Data Visualization",
+      "Statistical Analysis",
+      "Pandas",
+      "NumPy",
+      "ETL",
+      "A/B Testing",
+      "Data Modeling",
+      "Business Intelligence"
+    ],
+    "bonus_skills": [
+      "Snowflake",
+      "BigQuery",
+      "Apache Spark",
+      "Looker",
+      "Git",
+      "Machine Learning",
+      "Apache Airflow",
+      "dbt",
+      "Databricks",
+      "NoSQL"
+    ]
+  },
+  "Web Developer": {
+    "core_skills": [
+      "HTML5",
+      "CSS3",
+      "JavaScript",
+      "TypeScript",
+      "React",
+      "Node.js",
+      "Git",
+      "RESTful APIs",
+      "Responsive Design",
+      "SQL",
+      "Express.js",
+      "MongoDB",
+      "Tailwind CSS",
+      "Jest",
+      "HTTP/HTTPS"
+    ],
+    "bonus_skills": [
+      "Next.js",
+      "GraphQL",
+      "Docker",
+      "AWS",
+      "CI/CD",
+      "Redux",
+      "Vue.js",
+      "WebSockets",
+      "WCAG Accessibility",
+      "Redis"
+    ]
+  },
+  "AI Engineer": {
+    "core_skills": [
+      "Python",
+      "PyTorch",
+      "TensorFlow",
+      "Machine Learning",
+      "Deep Learning",
+      "Natural Language Processing",
+      "Large Language Models",
+      "Scikit-learn",
+      "Hugging Face Transformers",
+      "Vector Databases",
+      "Prompt Engineering",
+      "RAG",
+      "Docker",
+      "Git",
+      "MLOps"
+    ],
+    "bonus_skills": [
+      "Kubernetes",
+      "LangChain",
+      "FastAPI",
+      "Ray",
+      "ONNX",
+      "Apache Spark",
+      "CUDA",
+      "Computer Vision",
+      "Model Fine-tuning",
+      "Weights & Biases"
+    ]
+  },
+  "Cloud Engineer": {
+    "core_skills": [
+      "AWS",
+      "Microsoft Azure",
+      "Google Cloud Platform",
+      "Terraform",
+      "Kubernetes",
+      "Docker",
+      "Linux",
+      "CI/CD",
+      "TCP/IP Networking",
+      "Identity and Access Management",
+      "Python",
+      "Bash Scripting",
+      "Cloud Security",
+      "Ansible",
+      "Prometheus"
+    ],
+    "bonus_skills": [
+      "Serverless Architecture",
+      "Helm",
+      "Grafana",
+      "GitLab CI",
+      "Istio",
+      "HashiCorp Vault",
+      "AWS CloudFormation",
+      "FinOps",
+      "Go",
+      "Pulumi"
+    ]
+  }
+}
